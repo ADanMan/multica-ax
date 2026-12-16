@@ -215,6 +215,9 @@ func (r *MulticaAXProfileReconciler) SetupWithManager(mgr ctrl.Manager) error {
 }
 
 func (r *MulticaAXProfileReconciler) profilesInNamespace(ctx context.Context, ns client.Object) []reconcile.Request {
+	if r.WatchNamespace != "" && ns.GetName() != r.WatchNamespace {
+		return nil
+	}
 	var list multicavaxv1alpha1.MulticaAXProfileList
 	if err := r.List(ctx, &list, client.InNamespace(ns.GetName())); err != nil {
 		ctrl.LoggerFrom(ctx).Error(err, "list MulticaAXProfiles for watch mapping")

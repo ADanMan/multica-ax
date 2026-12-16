@@ -1209,3 +1209,27 @@ func TestWorkerDeletePropagation(t *testing.T) {
 		require.Equal(t, metav1.DeletePropagationBackground, seen[remote])
 	})
 }
+
+func TestScopedNamespaceWatchMapping(t *testing.T) {
+	ctx := context.Background()
+	br, profile := testBridge(), testProfileCR("main")
+	r, c := newTestReconciler(t, br, profile)
+	r.WatchNamespace = testNamespace
+	pr := &MulticaAXProfileReconciler{Client: c, WatchNamespace: testNamespace}
+	ns := &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: testNamespace}}
+	require.Len(t, r.namespaceBridges(ctx, ns), 1)
+	require.Len(t, pr.profilesInNamespace(ctx, ns), 1)
+
+	// Namespace events are cluster-wide, even when the object cache is scoped.
+	r.Client = interceptor.NewClient(c.(client.WithWatch), interceptor.Funcs{
+		List: func(ctx context.Context, cl client.WithWatch, list client.ObjectList, opts ...client.ListOption) error {
+			options := (&client.ListOptions{}).ApplyOptions(opts)
+			require.NotEqual(t, workerNS, options.Namespace, "must not query objects outside the cache")
+			return cl.List(ctx, list, opts...)
+		},
+	})
+	pr.Client = r.Client
+	ns.Name = workerNS
+	require.Empty(t, pr.profilesInNamespace(ctx, ns))
+	require.Empty(t, r.namespaceBridges(ctx, ns))
+}

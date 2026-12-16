@@ -360,7 +360,12 @@ func remoteBridge(_ context.Context, obj client.Object) []reconcile.Request {
 }
 
 func (r *MulticaAXBridgeReconciler) namespaceBridges(ctx context.Context, ns client.Object) []reconcile.Request {
-	requests := requestsOf(listBridges(ctx, r.Client, ns.GetName()))
+	// Namespace events are cluster-wide. Only query local bridges in the
+	// cached namespace, but still map worker namespaces through bridge classes.
+	var requests []reconcile.Request
+	if r.WatchNamespace == "" || ns.GetName() == r.WatchNamespace {
+		requests = requestsOf(listBridges(ctx, r.Client, ns.GetName()))
+	}
 	var classes multicavaxv1alpha1.MulticaAXBridgeClassList
 	if err := r.List(ctx, &classes); err != nil {
 		ctrl.LoggerFrom(ctx).Error(err, "list MulticaAXBridgeClasses for watch mapping")
