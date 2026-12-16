@@ -15,6 +15,7 @@ const (
 	HarnessOpenCode   = "opencode"
 	HarnessClaudeCode = "claude-code"
 	HarnessCodex      = "codex"
+	HarnessUWorkAgent = "uwork-agent"
 )
 
 // Task environment the bridge sets and the agent server and image entrypoint read.
@@ -121,11 +122,15 @@ var harnesses = map[string]Capabilities{
 	},
 }
 
-// Harnesses lists every harness, sorted.
+// Harnesses lists built-in harnesses eligible for automatic selection.
 func Harnesses() []string { return slices.Sorted(maps.Keys(harnesses)) }
 
 // HarnessCapabilities reports false for an unknown harness.
 func HarnessCapabilities(harness string) (caps Capabilities, ok bool) {
+	// The protected UWork runner is explicit-only, never a default CLI.
+	if harness == HarnessUWorkAgent {
+		return Capabilities{EndpointTypes: []string{EndpointOpenAIChat}, AuthHeaders: []string{"Authorization"}}, true
+	}
 	caps, ok = harnesses[harness]
 	return caps, ok
 }

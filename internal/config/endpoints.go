@@ -90,6 +90,7 @@ func (e ModelEndpoint) CompatibleWith(harness string) bool {
 var multicaHarnesses = map[string]struct{ label, provider string }{
 	agentapi.HarnessOpenCode:   {"OpenCode", "opencode"},
 	agentapi.HarnessClaudeCode: {"Claude Code", "claude"},
+	agentapi.HarnessUWorkAgent: {"UWork Agent", "uwork-agent"},
 	agentapi.HarnessCodex:      {"Codex", "codex"},
 }
 
@@ -269,6 +270,14 @@ func (c *Config) validateProfileModels(name string, p Profile) error {
 	fail := func(format string, args ...any) error {
 		return fmt.Errorf("provider_profiles: profile %q %s", name, fmt.Sprintf(format, args...))
 	}
+	if slices.Contains(p.Harnesses, agentapi.HarnessUWorkAgent) {
+		if len(p.Harnesses) != 1 || len(p.ModelEndpoints) != 1 || p.NetworkProfile != NetworkProfileLocked || p.WebTools != WebToolsOff || p.TaskImage == "" {
+			return fail("uwork-agent requires a dedicated profile with one model endpoint, locked network, web tools off and a pinned task image")
+		}
+		if p.Debug || p.MCPLocal || p.MCPShareModelHost || len(p.GitHosts) > 0 || len(p.AllowedHosts) > 0 || len(p.ExtraGatewayRules) > 0 || len(p.AgentConfig) > 0 {
+			return fail("uwork-agent disallows debug, local MCP, shared model hosts, git, extra egress and custom settings")
+		}
+	}
 	if len(p.ModelEndpoints) == 0 {
 		return fail("has no model_endpoints")
 	}
@@ -293,7 +302,7 @@ func (c *Config) validateProfileModels(name string, p Profile) error {
 	for _, h := range p.Harnesses {
 		caps, ok := agentapi.HarnessCapabilities(h)
 		if !ok {
-			return fail("harness %q must be one of %s", h, strings.Join(agentapi.Harnesses(), ", "))
+			return fail("harness %q must be one of %s", h, strings.Join(append(agentapi.Harnesses(), agentapi.HarnessUWorkAgent), ", "))
 		}
 		if len(c.EndpointsFor(name, h)) == 0 {
 			return fail("harness %s has no compatible model endpoint (needs %s)", h, caps.Requirement())

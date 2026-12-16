@@ -49,7 +49,7 @@ type MulticaAXProfileSpec struct {
 	DefaultModel string `json:"defaultModel,omitempty"`
 
 	// DefaultModels overrides defaultModel per harness (default_models).
-	// +kubebuilder:validation:XValidation:rule="self.all(k, k in ['OpenCode', 'ClaudeCode', 'Codex'])",message="keys must be OpenCode, ClaudeCode or Codex"
+	// +kubebuilder:validation:XValidation:rule="self.all(k, k in ['OpenCode', 'ClaudeCode', 'Codex', 'UWorkAgent'])",message="keys must be OpenCode, ClaudeCode, Codex or UWorkAgent"
 	// +optional
 	DefaultModels map[Harness]string `json:"defaultModels,omitempty"`
 
@@ -146,7 +146,7 @@ type MulticaAXProfileSpec struct {
 }
 
 // Harness is an agent CLI.
-// +kubebuilder:validation:Enum=OpenCode;ClaudeCode;Codex
+// +kubebuilder:validation:Enum=OpenCode;ClaudeCode;Codex;UWorkAgent
 type Harness string
 
 // Harnesses.
@@ -154,6 +154,7 @@ const (
 	HarnessOpenCode   Harness = "OpenCode"
 	HarnessClaudeCode Harness = "ClaudeCode"
 	HarnessCodex      Harness = "Codex"
+	HarnessUWorkAgent Harness = "UWorkAgent"
 )
 
 // AgentConfig is a harness-native config fragment per harness.

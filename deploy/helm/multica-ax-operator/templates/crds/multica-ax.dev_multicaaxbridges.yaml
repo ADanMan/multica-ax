@@ -354,6 +354,7 @@ spec:
                       - OpenCode
                       - ClaudeCode
                       - Codex
+                      - UWorkAgent
                       type: string
                     profile:
                       description: Profile is the MulticaAXProfile the runtime serves.

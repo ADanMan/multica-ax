@@ -377,6 +377,7 @@ var (
 	wireHarness = map[multicavaxv1alpha1.Harness]string{
 		multicavaxv1alpha1.HarnessOpenCode:   agentapi.HarnessOpenCode,
 		multicavaxv1alpha1.HarnessClaudeCode: agentapi.HarnessClaudeCode,
+		multicavaxv1alpha1.HarnessUWorkAgent: agentapi.HarnessUWorkAgent,
 		multicavaxv1alpha1.HarnessCodex:      agentapi.HarnessCodex,
 	}
 	wireEndpointType = map[multicavaxv1alpha1.ModelEndpointType]string{

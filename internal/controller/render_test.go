@@ -461,7 +461,7 @@ func TestWireEnums(t *testing.T) {
 	harnesses := enum(*profile.Properties["harnesses"].Items.Schema)
 	harnessMap := stringKeyed(wireHarness)
 	require.ElementsMatch(t, harnesses, keys(harnessMap))
-	require.ElementsMatch(t, agentapi.Harnesses(), slices.Collect(maps.Values(harnessMap)))
+	require.ElementsMatch(t, append(agentapi.Harnesses(), agentapi.HarnessUWorkAgent), slices.Collect(maps.Values(harnessMap)))
 	rules := profile.Properties["defaultModels"].XValidations
 	require.Len(t, rules, 1)
 	var ruleKeys []string
@@ -488,4 +488,37 @@ func stringKeyed[K ~string](m map[K]string) map[string]string {
 		out[string(k)] = v
 	}
 	return out
+}
+
+func TestManagedUWorkAgent(t *testing.T) {
+	profile := func(p *multicavaxv1alpha1.MulticaAXProfile) {
+		p.Spec.Harnesses = []multicavaxv1alpha1.Harness{"UWorkAgent"}
+		p.Spec.NetworkProfile = multicavaxv1alpha1.NetworkProfileLocked
+		p.Spec.WebTools = multicavaxv1alpha1.WebToolsOff
+		p.Spec.GitCredentials = []multicavaxv1alpha1.HostCredential{}
+		p.Spec.AgentConfig = nil
+		p.Spec.AllowedHosts = nil
+		p.Spec.ExtraGatewayRules = nil
+		p.Spec.TaskImage = "example.invalid/uwork@sha256:" + strings.Repeat("a", 64)
+	}
+	out, err := renderTest(testClass(), testBridge(), testAdoptionWithProfile(profile))
+	require.NoError(t, err)
+	require.Len(t, out.Runtimes, 1)
+	require.Equal(t, "uwork-agent", out.Runtimes[0].Provider)
+	require.Equal(t, []string{"uwork-agent"}, out.Config.ProfileHarnesses("main"))
+	require.Equal(t, multicavaxv1alpha1.Harness("UWorkAgent"), crHarness["uwork-agent"])
+	for name, change := range map[string]func(*multicavaxv1alpha1.MulticaAXProfile){
+		"anthropic": onAnthropic,
+		"developer": func(p *multicavaxv1alpha1.MulticaAXProfile) {
+			p.Spec.NetworkProfile = multicavaxv1alpha1.NetworkProfileDeveloper
+		},
+		"mixed":    func(p *multicavaxv1alpha1.MulticaAXProfile) { p.Spec.Harnesses = append(p.Spec.Harnesses, "OpenCode") },
+		"no image": func(p *multicavaxv1alpha1.MulticaAXProfile) { p.Spec.TaskImage = "" },
+		"web":      func(p *multicavaxv1alpha1.MulticaAXProfile) { p.Spec.WebTools = multicavaxv1alpha1.WebToolsBuiltin },
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := validateProfile(testProfileCR("main", profile, change), testEndpoints(), testNamespace)
+			require.Error(t, err)
+		})
+	}
 }

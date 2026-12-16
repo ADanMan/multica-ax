@@ -139,8 +139,8 @@ spec:
                 description: DefaultModels overrides defaultModel per harness (default_models).
                 type: object
                 x-kubernetes-validations:
-                - message: keys must be OpenCode, ClaudeCode or Codex
-                  rule: self.all(k, k in ['OpenCode', 'ClaudeCode', 'Codex'])
+                - message: keys must be OpenCode, ClaudeCode, Codex or UWorkAgent
+                  rule: self.all(k, k in ['OpenCode', 'ClaudeCode', 'Codex', 'UWorkAgent'])
               displayName:
                 description: |-
                   DisplayName titles the profile's Multica host (display_name). Default
@@ -223,6 +223,7 @@ spec:
                   - OpenCode
                   - ClaudeCode
                   - Codex
+                  - UWorkAgent
                   type: string
                 type: array
                 x-kubernetes-list-type: set
@@ -461,6 +462,7 @@ spec:
                       - OpenCode
                       - ClaudeCode
                       - Codex
+                      - UWorkAgent
                       type: string
                     provider:
                       description: Provider is the runtime's Multica provider type.
