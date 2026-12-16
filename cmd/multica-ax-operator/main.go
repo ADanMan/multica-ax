@@ -56,7 +56,7 @@ func newFlagSet(f *flags) *flag.FlagSet {
 		"namespace of the credential provider Deployment and its namespace policy ConfigMap")
 	fs.StringVar(&f.provider.Name, "credential-provider-deployment", workerpod.CredentialProviderDeployment,
 		"credential provider Deployment, restarted after a namespace policy grant")
-	fs.BoolVar(&f.managePolicy, "manage-namespace-policy", true,
+	fs.BoolVar(&f.managePolicy, "manage-namespace-policy", false,
 		"grant bridges in the credential provider's namespace policy; false only checks it, for a policy that Helm or GitOps owns")
 	f.zapOpts.BindFlags(fs)
 	return fs

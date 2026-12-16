@@ -195,11 +195,11 @@ Agent-binding `credentials` accept the same `secret_name` and `secret_key`.
 
 ### Network preset (`network_profile`)
 
-`developer` (default) adds pass-through rules for package registries (npm,
+`developer` adds pass-through rules for package registries (npm,
 yarn, PyPI, Go, crates.io, RubyGems), Debian, GitHub content hosts, mise and
 Sigstore (`developerPresetHosts` in `internal/gateway/gateway.go`). `allowed_hosts`
-adds, `blocked_hosts` removes; credentialed rules are never affected. `locked`
-keeps only credentialed rules.
+adds, `blocked_hosts` removes; credentialed rules are never affected. The default
+`locked` preset omits developer pass-through rules.
 
 The preset is not a secrecy boundary: a task can write to any reachable
 registry. See [SECURITY.md](../SECURITY.md).

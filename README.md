@@ -35,14 +35,14 @@ Code or Codex. An optional operator manages runtimes declaratively.
 2. Install the bridge (chart values: [`deploy/README.md`](deploy/README.md)):
 
    ```sh
-   helm install multica-ax oci://ghcr.io/fayusohenson/multica-ax-chart/multica-ax \
+   helm install multica-ax oci://ghcr.io/adanman/multica-ax-chart/multica-ax \
      --version <release without the v prefix> --namespace multica-system \
      --set image.digest=sha256:<digest> \
      --set config.multica.server_url=https://multica.example.com \
      --set config.multica.workspace_id=<workspace-id> \
      --set config.ax.server_endpoint=ax-server.ax-system:8080 \
      --set config.ax.atespace=<atespace> \
-     --set config.ax.task_image=ghcr.io/fayusohenson/multica-ax-actor-task@sha256:<digest> \
+     --set config.ax.task_image=ghcr.io/adanman/multica-ax-actor-task@sha256:<digest> \
      --set config.atenet.router_endpoint=https://atenet-router.ate-system.svc:8444
    ```
 

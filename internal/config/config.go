@@ -74,7 +74,7 @@ type Profile struct {
 	Debug bool `json:"debug,omitempty"`
 
 	// NetworkProfile selects the pass-through egress preset: "developer"
-	// (default) or "locked".
+	// or "locked" (default).
 	NetworkProfile string   `json:"network_profile,omitempty"`
 	AllowedHosts   []string `json:"allowed_hosts,omitempty"`
 	// BlockedHosts also removes hosts from AllowedHosts.
@@ -756,10 +756,10 @@ func (p Profile) normalized() Profile {
 	}
 	// Unknown values are left as-is for validate to reject.
 	switch strings.ToLower(strings.TrimSpace(p.NetworkProfile)) {
-	case "", NetworkProfileDeveloper:
-		p.NetworkProfile = NetworkProfileDeveloper
-	case NetworkProfileLocked:
+	case "", NetworkProfileLocked:
 		p.NetworkProfile = NetworkProfileLocked
+	case NetworkProfileDeveloper:
+		p.NetworkProfile = NetworkProfileDeveloper
 	}
 	if w := strings.ToLower(strings.TrimSpace(p.WebTools)); w == "" || w == WebToolsBuiltin || w == WebToolsOff {
 		p.WebTools = cmp.Or(w, WebToolsBuiltin)

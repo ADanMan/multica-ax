@@ -88,6 +88,10 @@ func checkRedirect(req *http.Request, via []*http.Request) error {
 	if len(via) >= 10 {
 		return errors.New("multica: too many redirects")
 	}
+	if len(via) > 0 && via[0].Header.Get("Authorization") != "" &&
+		(req.URL.Scheme != via[0].URL.Scheme || !strings.EqualFold(req.URL.Host, via[0].URL.Host)) {
+		return errors.New("multica: authenticated redirect leaves the server origin")
+	}
 	if !loopback.AllowedURL(req.URL) {
 		return errors.New("multica: insecure redirect")
 	}

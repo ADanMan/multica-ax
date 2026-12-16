@@ -84,7 +84,7 @@ func TestLoadDefaults(t *testing.T) {
 	require.Equal(t, "k8s-credential-provider", c.Credentials.ProviderDeployment)
 	p := c.Profiles["p"]
 	require.Equal(t, []string{"github.com", "api.github.com"}, p.GitHosts)
-	require.Equal(t, NetworkProfileDeveloper, p.NetworkProfile)
+	require.Equal(t, NetworkProfileLocked, p.NetworkProfile)
 	require.Equal(t, "p", p.DisplayName)
 	require.Equal(t, []string{"anthropic"}, p.ModelEndpoints)
 	require.Nil(t, p.AgentConfig)
@@ -401,6 +401,7 @@ func TestLoadNetworkProfile(t *testing.T) {
 		value string
 		want  string
 	}{
+		{"", NetworkProfileLocked},
 		{"developer", NetworkProfileDeveloper},
 		{"locked", NetworkProfileLocked},
 		{" Locked ", NetworkProfileLocked},

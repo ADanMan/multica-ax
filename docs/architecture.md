@@ -300,7 +300,7 @@ dependency. See [Operator](operator.md).
   credential at the cluster. Shared credential namespaces require
   [opt-in annotations](operator.md#shared-credential-namespaces).
 - **Deny-by-default egress.** Only hosts with a rule are reachable. The
-  default `developer` preset adds credential-free pass-through rules for
+  `developer` preset adds credential-free pass-through rules for
   package registries and code hosts; that list is the exfiltration surface,
   and `locked` removes it.
 - **Agent server auth.** Every agent server requires Basic auth with

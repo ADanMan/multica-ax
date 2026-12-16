@@ -6,7 +6,7 @@ nameOverride: ""
 fullnameOverride: ""
 
 image:
-  repository: ghcr.io/fayusohenson/multica-ax-operator
+  repository: ghcr.io/adanman/multica-ax-operator
   tag: latest
   # Renders repository@digest and ignores tag. Pin production installs.
   digest: ""
@@ -16,10 +16,10 @@ image:
 # Replicas above 1 are standbys; they need leaderElect.
 replicaCount: 1
 leaderElect: true
-# Empty watches all namespaces. The ClusterRole is cluster-wide either way. A
-# MulticaAXBridgeClass workerNamespace must then be empty or this namespace, and
-# in the latter case the class needs a credentialNamespace elsewhere.
+# Empty uses the release namespace. Worker workloads and Secrets are scoped to this namespace.
 watchNamespace: ""
+# Optional dedicated namespace for the worker credential Role and Secrets.
+credentialNamespace: ""
 # Defaults for MulticaAXBridgeClasses that leave spec.bridge.image /
 # spec.tasks.image unset. taskImage must be digest-pinned.
 defaults:
@@ -33,7 +33,7 @@ credentialProvider:
   namespace: ate-system
   deployment: k8s-credential-provider
   # false only checks the grants, for a policy ConfigMap that Helm or GitOps owns.
-  managePolicy: true
+  managePolicy: false
 
 # "0" disables the metrics endpoint.
 metricsBindAddress: ":8080"

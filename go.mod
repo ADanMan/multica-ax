@@ -1,8 +1,6 @@
 module github.com/fayusohenson/multica-ax
 
-go 1.27.1
-
-toolchain go1.27.3
+go 1.27.5
 
 require (
 	github.com/google/ax v0.4.0-rc.1.0.20261123042514-775f5ad60ad8
@@ -11,7 +9,7 @@ require (
 	github.com/prometheus/client_golang v1.25.0
 	github.com/stretchr/testify v1.12.1
 	go.ate.dev/substrate v1.0.0
-	golang.org/x/net v0.63.0
+	golang.org/x/net v0.64.0
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
 	gopkg.in/yaml.v3 v3.0.1

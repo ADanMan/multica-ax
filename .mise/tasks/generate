@@ -8,7 +8,7 @@ chart=deploy/helm/multica-ax-operator
 go tool controller-gen object paths=./api/...
 go tool controller-gen crd paths=./api/... output:crd:artifacts:config=config/crd/bases
 go tool controller-gen rbac:roleName=multica-ax-operator paths=./internal/controller/... \
-  output:rbac:artifacts:config="${chart}/templates"
+  output:rbac:artifacts:config="${chart}/rbac"
 
 # Helm never upgrades CRDs shipped in crds/, so the chart renders them as
 # templates kept on uninstall.

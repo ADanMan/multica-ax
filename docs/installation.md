@@ -36,7 +36,7 @@ pod-identity and router CA certificates AX's `deploy/ax-server.yaml` projects).
 
 ## Actor images and workers
 
-- The digest-pinned task image `ghcr.io/fayusohenson/multica-ax-actor-task` carries every
+- The digest-pinned task image `ghcr.io/adanman/multica-ax-actor-task` carries every
   harness; each task runs the harness its profile names (`MULTICA_AGENT_HARNESS`). It must
   match the multica-ax release. A profile's `task_image` override must carry that harness
   and its agent server.

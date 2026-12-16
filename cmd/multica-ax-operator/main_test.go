@@ -46,17 +46,15 @@ func TestOperatorChartMatchesFlags(t *testing.T) {
 	require.Equal(t, workerpod.CredentialProviderDeployment, f.provider.Name)
 	require.Equal(t, workerpod.CredentialProviderDeployment, values.CredentialProvider.Deployment)
 
-	// The generated ClusterRole has a fixed name the hand-written binding names.
+	// The chart partitions the generated rules into cluster and namespace grants.
 	var role struct {
-		Metadata struct{ Name string } `json:"metadata"`
-		Rules    []struct {
+		Rules []struct {
 			APIGroups []string `json:"apiGroups"`
 			Resources []string `json:"resources"`
 			Verbs     []string `json:"verbs"`
 		} `json:"rules"`
 	}
-	require.NoError(t, yaml.Unmarshal([]byte(readChart(t, "templates/role.yaml")), &role))
-	require.Contains(t, readChart(t, "templates/rbac.yaml"), "kind: ClusterRole\n  name: "+role.Metadata.Name+"\n")
+	require.NoError(t, yaml.Unmarshal([]byte(readChart(t, "rbac/role.yaml")), &role))
 
 	// RBAC only lets the operator grant the worker Role verbs it holds.
 	var secretVerbs []string

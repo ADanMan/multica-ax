@@ -33,7 +33,12 @@ func NewRuntimeAPI(serverURL, token string) RuntimeAPI {
 	return &httpRuntimeAPI{
 		base:  strings.TrimRight(serverURL, "/"),
 		token: token,
-		hc:    &http.Client{Timeout: 30 * time.Second},
+		hc: &http.Client{
+			Timeout: 30 * time.Second,
+			CheckRedirect: func(*http.Request, []*http.Request) error {
+				return http.ErrUseLastResponse
+			},
+		},
 	}
 }
 

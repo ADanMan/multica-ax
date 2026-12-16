@@ -31,7 +31,7 @@ RUN case "${TARGETARCH:-$(dpkg --print-architecture)}" in \
 # verifies each artifact against its upstream checksums.
 ARG NODE_VERSION=22.23.5
 ARG PYTHON_VERSION=3.12.16
-ARG GO_VERSION=1.27.4
+ARG GO_VERSION=1.27.5
 RUN mkdir -p /etc/mise \
  && printf '[settings]\nuse_versions_host_track = false\n\n[tools]\nnode = "%s"\npython = "%s"\ngo = "%s"\n' \
       "${NODE_VERSION}" "${PYTHON_VERSION}" "${GO_VERSION}" > /etc/mise/config.toml

@@ -1,131 +1,30 @@
----
+{{- $clusterResources := list "namespaces" "multicaaxbridgeclasses" "multicaaxbridgeclasses/status" -}}
+{{- $namespacedRules := list -}}
+{{- $clusterRules := list -}}
+{{- range (fromYaml (.Files.Get "rbac/role.yaml")).rules -}}
+  {{- $local := without .resources "namespaces" "multicaaxbridgeclasses" "multicaaxbridgeclasses/status" -}}
+  {{- $cluster := list -}}
+  {{- range .resources -}}
+    {{- if has . $clusterResources -}}
+      {{- $cluster = append $cluster . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $local -}}
+    {{- $namespacedRules = append $namespacedRules (merge (dict "resources" $local) (omit . "resources")) -}}
+  {{- end -}}
+  {{- if $cluster -}}
+    {{- $clusterRules = append $clusterRules (merge (dict "resources" $cluster) (omit . "resources")) -}}
+  {{- end -}}
+{{- end -}}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  name: multica-ax-operator
-rules:
-- apiGroups:
-  - ""
-  resources:
-  - configmaps
-  verbs:
-  - create
-  - get
-  - list
-  - update
-  - watch
-- apiGroups:
-  - ""
-  resources:
-  - namespaces
-  verbs:
-  - get
-  - list
-  - watch
-- apiGroups:
-  - ""
-  resources:
-  - persistentvolumeclaims
-  - secrets
-  verbs:
-  - create
-  - delete
-  - get
-  - update
-- apiGroups:
-  - ""
-  resources:
-  - pods
-  verbs:
-  - list
-- apiGroups:
-  - ""
-  resources:
-  - serviceaccounts
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - update
-  - watch
-- apiGroups:
-  - apps
-  resources:
-  - deployments
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - update
-  - watch
-- apiGroups:
-  - multica-ax.dev
-  resources:
-  - multicaaxagentcredentials
-  - multicaaxbridgeclasses
-  - multicaaxmodelendpoints
-  - multicaaxprofiles
-  verbs:
-  - get
-  - list
-  - watch
-- apiGroups:
-  - multica-ax.dev
-  resources:
-  - multicaaxagentcredentials/status
-  - multicaaxbridgeclasses/status
-  - multicaaxbridges/status
-  - multicaaxmodelendpoints/status
-  - multicaaxprofiles/status
-  verbs:
-  - patch
-- apiGroups:
-  - multica-ax.dev
-  resources:
-  - multicaaxbridges
-  verbs:
-  - get
-  - list
-  - update
-  - watch
-- apiGroups:
-  - multica-ax.dev
-  resources:
-  - multicaaxbridges/finalizers
-  verbs:
-  - update
-- apiGroups:
-  - multica-operator.dev
-  resources:
-  - multicaagents
-  - multicaservers
-  - multicaserviceaccounts
-  - multicatokens
-  verbs:
-  - get
-  - list
-  - watch
-- apiGroups:
-  - multica-operator.dev
-  resources:
-  - multicaruntimes
-  verbs:
-  - create
-  - delete
-  - get
-  - list
-  - patch
-  - update
-  - watch
-- apiGroups:
-  - rbac.authorization.k8s.io
-  resources:
-  - rolebindings
-  - roles
-  verbs:
-  - create
-  - delete
-  - get
-  - update
+  name: {{ include "multica-ax-operator.fullname" . }}-cluster
+rules: {{ toYaml $clusterRules | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "multica-ax-operator.fullname" . }}
+  namespace: {{ .Values.watchNamespace | default .Release.Namespace }}
+rules: {{ toYaml $namespacedRules | nindent 2 }}

@@ -6,11 +6,11 @@ How to install the optional operator, the `MulticaAX*` resources it reconciles i
 
 ```sh
 helm install multica-ax-operator \
-  oci://ghcr.io/fayusohenson/multica-ax-operator-chart/multica-ax-operator \
+  oci://ghcr.io/adanman/multica-ax-operator-chart/multica-ax-operator \
   --version <version> --namespace multica-system --create-namespace \
   --set image.digest=sha256:<digest> \
-  --set defaults.bridgeImage=ghcr.io/fayusohenson/multica-ax@sha256:<digest> \
-  --set defaults.taskImage=ghcr.io/fayusohenson/multica-ax-actor-task@sha256:<digest>
+  --set defaults.bridgeImage=ghcr.io/adanman/multica-ax@sha256:<digest> \
+  --set defaults.taskImage=ghcr.io/adanman/multica-ax-actor-task@sha256:<digest>
 ```
 
 The chart installs the CRDs (`crds.install=false` to opt out) and keeps them on
@@ -41,11 +41,11 @@ documents every field.
 - Token, key and Postgres DSN Secrets are read from the bridge's namespace;
   credential Secrets (model keys, git, MCP, agent credentials) from the class's
   `credentialNamespace` (default: the bridge's namespace).
-- The operator grants each atespace its credential namespace in the credential
-  provider's policy and restarts the provider (`credentialProvider.*`, default
-  `ate-system/k8s-credential-provider`). Grants outlive their bridge. If Helm or GitOps
-  owns the policy ConfigMap, set `credentialProvider.managePolicy=false`. A missing or
-  failed grant, or a failed restart, reports `PolicyUnavailable`.
+- Pre-provision each atespace's grant in the credential provider policy. The
+  operator treats that policy as read-only by default. With
+  `credentialProvider.managePolicy=true`, the operator can update the existing
+  ConfigMap and restart the named provider. Remove grants when retiring a bridge.
+  A missing or failed grant reports `PolicyUnavailable`.
 - The operator does not run `setup`. Per bridge, add `status.workerSPIFFEID`
   (`spiffe://cluster.local/ns/<worker ns>/sa/<worker>`; the trust domain is always
   `cluster.local`) to the router's `--ingress-allowed-spiffe-ids`, and create the
@@ -106,6 +106,20 @@ metadata:
   anonymously).
 - A `credentialUri` must name the credential namespace, shared or not, else
   `InvalidSpec`.
+
+## Namespace permissions
+
+The Helm chart watches the release namespace by default. To deploy the operator
+and its custom resources in different namespaces, set `watchNamespace`. The
+chart grants namespaced write permissions there. If the BridgeClass names a
+dedicated credential namespace, set `credentialNamespace` in Helm so the
+operator can manage credential access there. Keep each credential namespace
+within one trust boundary.
+
+The chart's admission policy requires permission to read Secrets in the watched
+namespace for writes to namespaced AX custom resources. Cluster administrators
+control BridgeClasses. Use a separate Substrate router, AX server and
+credential namespace for each group of mutually untrusted bridges.
 
 ## Worker placement
 

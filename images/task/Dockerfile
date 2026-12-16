@@ -4,7 +4,7 @@
 ARG ACTOR_BASE_IMAGE=ghcr.io/fayusohenson/multica-ax-actor-base:dev
 
 # Build context: repo root (the runner and agent server build from this module).
-FROM --platform=$BUILDPLATFORM golang:1.27@sha256:205c7636d74e0ffbe3d007162df7d74f859f5a8c8322dfb9f907977686c126cf AS go-build
+FROM --platform=$BUILDPLATFORM golang:1.27.5@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb AS go-build
 ARG TARGETARCH
 WORKDIR /src
 COPY go.mod go.sum ./

@@ -11,18 +11,30 @@ metadata:
   {{- end }}
 {{- end }}
 ---
-# templates/role.yaml is generated (mise run generate) with a fixed name, so
-# the chart supports one operator install per cluster.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: {{ include "multica-ax-operator.fullname" . }}
+  name: {{ include "multica-ax-operator.fullname" . }}-cluster
   labels:
     {{- include "multica-ax-operator.labels" . | nindent 4 }}
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
-  name: multica-ax-operator
+  name: {{ include "multica-ax-operator.fullname" . }}-cluster
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "multica-ax-operator.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "multica-ax-operator.fullname" . }}
+  namespace: {{ .Values.watchNamespace | default .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "multica-ax-operator.fullname" . }}
 subjects:
   - kind: ServiceAccount
     name: {{ include "multica-ax-operator.serviceAccountName" . }}
@@ -40,6 +52,9 @@ rules:
   - apiGroups: ["coordination.k8s.io"]
     resources: ["leases"]
     verbs: ["get", "create", "update"]
+  - apiGroups: ["", "events.k8s.io"]
+    resources: ["events"]
+    verbs: ["create", "patch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -55,11 +70,8 @@ subjects:
   - kind: ServiceAccount
     name: {{ include "multica-ax-operator.serviceAccountName" . }}
     namespace: {{ .Release.Namespace }}
-{{- if .Values.credentialProvider.managePolicy }}
 ---
-# Restarts the credential provider after a namespace policy change; the
-# ClusterRole already covers the policy ConfigMap. Hand-maintained: the
-# namespace is a value.
+# Reads the named credential policy. The optional writer may update it and restart the provider.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -68,10 +80,16 @@ metadata:
   labels:
     {{- include "multica-ax-operator.labels" . | nindent 4 }}
 rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["k8s-credential-provider-namespace-policy"]
+    verbs: ["get"{{ if .Values.credentialProvider.managePolicy }}, "update"{{ end }}]
+  {{- if .Values.credentialProvider.managePolicy }}
   - apiGroups: ["apps"]
     resources: ["deployments"]
     resourceNames: [{{ .Values.credentialProvider.deployment | quote }}]
     verbs: ["patch"]
+  {{- end }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -84,6 +102,34 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
   name: {{ include "multica-ax-operator.fullname" . }}-credential-provider
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "multica-ax-operator.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+{{- if and .Values.credentialNamespace (ne .Values.credentialNamespace (.Values.watchNamespace | default .Release.Namespace)) }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "multica-ax-operator.fullname" . }}-credentials
+  namespace: {{ .Values.credentialNamespace }}
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "create", "update", "delete"]
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["roles", "rolebindings"]
+    verbs: ["get", "create", "update", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "multica-ax-operator.fullname" . }}-credentials
+  namespace: {{ .Values.credentialNamespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "multica-ax-operator.fullname" . }}-credentials
 subjects:
   - kind: ServiceAccount
     name: {{ include "multica-ax-operator.serviceAccountName" . }}

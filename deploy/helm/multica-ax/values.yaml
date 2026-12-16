@@ -2,7 +2,7 @@ nameOverride: ""
 fullnameOverride: ""
 
 image:
-  repository: ghcr.io/fayusohenson/multica-ax
+  repository: ghcr.io/adanman/multica-ax
   tag: latest
   # sha256:<64 hex>; renders repository@digest and ignores tag. Pin this in production.
   digest: ""
@@ -45,7 +45,7 @@ service:
 
 # Restricts ingress to the http port (/metrics is unauthenticated).
 networkPolicy:
-  enabled: false
+  enabled: true
   # Source pod labels, e.g. app.kubernetes.io/name: prometheus. Empty allows every pod in the namespace.
   fromLabels: {}
 
